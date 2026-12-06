@@ -1,0 +1,10 @@
+# Compiled Java files
+*.class
+out/
+
+# Data created when running the apps
+students.txt
+portfolio.txt
+chatbot_learned.txt
+bookings.txt
+*.bak
