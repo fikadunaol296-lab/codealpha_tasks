@@ -171,23 +171,23 @@ public class TradingPlatform {
         }
     }
 
-    private static void showPerformance() {
+        private static void showPerformance() {
         List<User.Snapshot> snaps = user.getSnapshots();
         if (snaps.isEmpty()) {
             System.out.println("No performance data yet.");
             return;
         }
-        double min = Double.POSITIVE_INFINITY;
-        double max = Double.NEGATIVE_INFINITY;
+        // Bars are centred on the starting value: 15 # = break-even, more = profit, fewer = loss.
+        double maxMove = 1.0;
         for (User.Snapshot s : snaps) {
-            min = Math.min(min, s.value());
-            max = Math.max(max, s.value());
+            double r = (s.value() - user.getStartingCash()) / user.getStartingCash() * 100.0;
+            maxMove = Math.max(maxMove, Math.abs(r));
         }
         System.out.println("\n------------- PORTFOLIO PERFORMANCE -------------");
-        System.out.printf("%-4s %12s %9s  %s%n", "Day", "Value", "Return", "Chart");
+        System.out.printf("%-4s %12s %9s  %s%n", "Day", "Value", "Return", "Chart (15 # = start)");
         for (User.Snapshot s : snaps) {
             double ret = (s.value() - user.getStartingCash()) / user.getStartingCash() * 100.0;
-            int bar = max == min ? 1 : 1 + (int) Math.round((s.value() - min) / (max - min) * 29);
+            int bar = Math.max(1, Math.min(30, (int) Math.round(15 + ret / maxMove * 14)));
             System.out.printf("%-4d %12.2f %+8.2f%%  %s%n", s.day(), s.value(), ret, "#".repeat(bar));
         }
     }
